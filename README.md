@@ -5,7 +5,7 @@
 QBF is a quiet, adaptive material-based design system: rounded charcoal blocks make space for information, subdivide near boundaries, transform into accents, and become microcell typography. Pale apricot highlights meaningful interaction.
 
 ## Run
-Open `index.html` in a modern browser, or run `npm run preview` (requires Python 3) and open [the local preview](http://127.0.0.1:8000/). The preview uses HTML, CSS, Canvas 2D and vanilla JavaScript, with no install or external asset download. Geist is a preferred local font, with system fallbacks.
+Run `npm run preview` (requires Python 3) and open [the local Studio preview](http://127.0.0.1:8000/). Studio uses HTML, CSS, Canvas 2D and a native JavaScript module. The server provides all assets locally, and the preview needs no npm dependency install. Geist is a preferred local font, with system fallbacks.
 
 Use Replay build to inspect assembly, Material to inspect typography, Lab to customize the material, and Actions to test buttons. The send button is a simulation, not a network request.
 

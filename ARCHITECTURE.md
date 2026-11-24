@@ -1,7 +1,9 @@
-# Architecture — V7 reference implementation
+# Architecture — QBF Studio
 
 ## Runtime
-Single HTML file with inline CSS, semantic content and a fixed viewport-sized Canvas 2D (`#field`). The canvas is pointer-transparent and aria-hidden; an invisible interactive rail DOM element captures input. Rendering uses requestAnimationFrame and caps device pixel ratio at 2. No framework, backend, or external image calls.
+[`index.html`](index.html) contains the semantic markup and a fixed viewport-sized Canvas 2D (`#field`). The canvas is pointer-transparent and aria-hidden. An invisible interactive rail DOM element captures input. [`styles/studio.css`](styles/studio.css) supplies layout and styles, and [`src/studio.js`](src/studio.js) runs the V7 canvas rendering, motion and interactions as one native JavaScript module. Rendering uses `requestAnimationFrame` and caps device pixel ratio at 2.
+
+Studio runs over static HTTP and serves the original artwork from [`assets/material-study.jpg`](assets/material-study.jpg) on the same origin. The frozen [`reference/v7.html`](reference/v7.html) remains a standalone document with its styles, runtime and artwork inline.
 
 ## Spatial awareness and subdivision
 `bounds()` converts client rectangles to document coordinates; `lines()` uses Range rectangles for headings and paragraphs. `read()` creates exclusion zones, construction parts, accents, dividers and microcell bounds, then assigns sources. ResizeObserver and control changes invalidate layout. `drawTile()` tests a visible square against exclusions, rendering it if it fits or recursively splitting its pitch to depth 2. Visible dimensions equal pitch minus 6px. This is geometry-driven subdivision, not animated split/merge identity tracking. Scroll rendering subtracts scrollY; it does not normally remeasure zones per scroll.

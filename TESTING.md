@@ -1,7 +1,7 @@
 # Validation and acceptance criteria
 
 ## Baseline
-The [frozen V7 HTML](reference/v7.html) comes from approved commit `c1a4fa0245ec382b01e7f4e4559120c6b4106d85`. Its SHA-256 is `614c1ea916313f72aa75252463f9e3e091da00c32784dbec5a736a4ac9f5005b`. Keep the snapshot and its expected hash fixed. The current Studio entry point `index.html` contains identical bytes.
+The [frozen V7 HTML](reference/v7.html) comes from approved commit `c1a4fa0245ec382b01e7f4e4559120c6b4106d85`. Its SHA-256 is `614c1ea916313f72aa75252463f9e3e091da00c32784dbec5a736a4ac9f5005b`. Keep the snapshot and its expected hash fixed. Studio serves the extracted stylesheet, module and JPEG over the local preview. Both pages use the same V7 screenshot fixtures.
 
 ## Run the browser baseline
 
@@ -25,7 +25,7 @@ npm run test:audit
 
 The captures use Playwright 1.61.0 and bundled headless Chromium 149.0.7827.55 on Linux Mint 22.3 x86-64. Viewports are 1440 × 900 desktop and 390 × 844 touch/mobile emulation, both DPR 1. The host used system font fallbacks. Recordings from other font or browser environments can differ. A test-only clock drives Canvas and inline reveals in fixed 16 ms steps. A fixture stylesheet disables native CSS interpolation and hides the transient DOM click pulse for screenshots. Frames include construction at 32 ms and 3008 ms, the settled hero at 5600 ms, the material display, Lab, default and confirmed actions, and the footer. The comparator permits a maximum delta of 2 per color channel on at most 0.25% of pixels for compositing rounding and saves any failing frame under `test-results/`.
 
-Interaction checks cover replay and pause, Lab updates and reset, pointer and keyboard scroll rail, active navigation class, touch action feedback, reduced-motion startup, countdown restart, and page errors and requests during the mobile action flow.
+Interaction checks cover replay and pause, Lab updates and reset, pointer and keyboard scroll rail, active navigation class, touch action feedback, reduced-motion startup, and countdown restart. The mobile action flow checks that startup requests stay on the preview origin and that demo actions initiate zero requests. It also checks for page errors.
 
 ## Milestone 01 observations
 
@@ -46,7 +46,7 @@ Interaction checks cover replay and pause, Lab updates and reset, pointer and ke
 The traces recorded 511 V7 frame callbacks per profile, including continuous work after assembly ended. The Long Tasks API recorded no tasks over its 50 ms threshold during these samples. Host: Linux Mint 22.3, Intel Core i5-12400, no CPU or network throttling. These are single desktop-host lab samples. Physical phones, other browser engines, foreground interaction performance, and production performance remain unverified.
 
 ## Manual checks
-1. Open index.html at desktop width and 390px mobile width; no unexpected horizontal overflow or clipped essential text.
+1. Open the Studio preview at desktop width and 390px mobile width. Check for unexpected horizontal overflow or clipped essential text.
 2. Replay construction: source blocks travel or remain; stretch, contract and reveal text/image; settles at about 5.4 seconds.
 3. Confirm defaults: block 30, contrast 4, clearance 1.0, flow 8%, accent #efb58c. Alter controls and reset.
 4. Inspect boundary subdivisions: largest fitting first, 6px consistent gap, no fully fitting parent needlessly subdivided.

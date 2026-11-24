@@ -1,7 +1,10 @@
 # Changelog
 
+## Unreleased — milestone 02
+Moved Studio’s V7 stylesheet, Canvas 2D runtime and JPEG artwork into native files. Studio uses the local static HTTP preview. The standalone V7 reference and its screenshot fixtures remain the regression baseline.
+
 ## Unreleased — milestone 01
-Preserved the approved V7 source in `reference/v7.html` and added local preview, fixed-time desktop and mobile screenshots, browser interactions, and performance and accessibility audit tooling. The living demo still matches the approved HTML byte-for-byte.
+Preserved the approved V7 source in `reference/v7.html` and added local preview, fixed-time desktop and mobile screenshots, browser interactions, and performance and accessibility audit tooling. Studio matched the approved HTML byte-for-byte at this milestone.
 
 ## 0.7.0 — V7 (approved 2026-11-24)
 Renamed to Quiet Block Futurism. Added embedded 1:8 microcell typography without external clearance, and time-based scroll color interpolation. Preserves V6. Documentation package adds design tokens, AI map and acceptance criteria without changing approved HTML.

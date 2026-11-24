@@ -72,7 +72,7 @@ components:
 # Quiet Block Futurism — V7
 
 ## Overview
-QBF is material-based interface design: content defines space, material responds, accent directs attention, motion connects states. Quiet futurism comes from behavior rather than sci-fi decoration. The approved baseline is `@index.html`. Use this system for calm, architectural editorial interfaces and interactive showcases. The grid must remain subordinate to readable content. Values below are the approved defaults; responsive overrides are explicit.
+QBF is material-based interface design: content defines space, material responds, accent directs attention, motion connects states. Quiet futurism comes from behavior rather than sci-fi decoration. The approved baseline is `@reference/v7.html`. Use this system for calm, architectural editorial interfaces and interactive showcases. The grid must remain subordinate to readable content. Values below are the approved defaults; responsive overrides are explicit.
 
 ## Colors
 The canvas is dark charcoal; resting blocks add four RGB levels to each channel. Keep the default difference within 3–5, with a user-adjustable contrast slider. Pale apricot is a functional signal, not decoration. Use elevated grey for the footer and dividers, and rail grey for the integrated scroll column. Maintain readable text and focus contrast independent of decorative block contrast. Allow theme customization without changing geometry. The confirmed solid button returns to a dark fill with apricot text and outline; do not introduce a green success palette by default.
@@ -100,7 +100,7 @@ Use concise, precise editorial language. Let typography and negative space commu
 - Outline button: charcoal fill, apricot border, light text; toggles selected state and label.
 - Hollow button: transparent fill, apricot text, subtle inset outline; temporary acknowledgment.
 - Dividers: grey thin, elevated full blocks, active partially apricot. Use one accent focus at a time.
-- Image: original embedded procedural artwork; no external image dependency.
+- Image: original procedural artwork, served from `@assets/material-study.jpg` in Studio and embedded in frozen V7.
 - Embedded microcell region: see `@index.html#embedded`; retain the ordinary full blocks immediately adjacent.
 - Lab: adjustable block width, clearance, flow, contrast and accent; reset restores defaults. Replay, pause and restart controls.
 - Scroll rail: full-size cells in second-rightmost column; keyboard, click and drag support; use color interpolation and a clear accessible control.

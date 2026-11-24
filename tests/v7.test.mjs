@@ -161,6 +161,10 @@ test('mobile reduced motion skips assembly and all three demo actions run locall
     assert.equal(await page.getByRole('button', { name: 'Resume motion' }).getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
     await scrollToSection(page, '#actions');
+    assert.ok(requests.includes(origin + path));
+    assert.deepEqual(requests.filter(url => new URL(url).origin !== origin), [],
+      'Startup requests must stay on the preview origin');
+    requests.length = 0;
 
     const outline = page.getByRole('button', { name: 'Outline ↗' });
     await outline.tap();
@@ -177,7 +181,7 @@ test('mobile reduced motion skips assembly and all three demo actions run locall
     assert.equal(await page.getByRole('button', { name: 'Hollow ↗' }).count(), 1);
     assert.equal(await page.locator('.pulse').count(), 0);
     assert.deepEqual(pageErrors, []);
-    assert.deepEqual(requests, [origin + path]);
+    assert.deepEqual(requests, [], 'Demo actions must not initiate requests');
   });
 });
 
