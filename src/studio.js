@@ -1,27 +1,103 @@
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cv=$('#field'),ctx=cv.getContext('2d');const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)},hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),rgb=a=>`rgb(${a.map(Math.round).join(',')})`;let W,H,D,dirty=true,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,config={size:30,pad:1,flow:.08,contrast:4,accent:'#efb58c'},zones=[],accents=[],micro=[],parts=[],build=-1e6,last=0,timerStart=performance.now(),letterStart=timerStart,pulse=null,activeSection='experience',lastScroll=0,accentCells=new Map(),pixelStates=new Map();
-function rect(x,y,w,h,r,col,alpha=1){if(w<.4||h<.4||alpha<.002)return;ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,w,h,Math.max(0,Math.min(r,w/2,h/2)));ctx.fill();ctx.globalAlpha=1}
-function rebuild(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*D);cv.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);dirty=true;positionRail()}
-let pointer={x:-1000,y:-1000,tx:-1000,ty:-1000,strength:0,target:0};
-function positionRail(){let p=config.size+6,x=Math.max(0,(Math.floor(W/p)-2)*p);let rail=$('#rail');rail.style.left=(x+3)+'px';rail.style.width=config.size+'px';return x;}
-addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.target.closest('button,a,input,#rail')){pointer.target=0;return}pointer.tx=e.clientX;pointer.ty=e.clientY;let now=performance.now(),dt=Math.max(8,now-(pointer.time||now-16)),speed=Math.hypot(e.clientX-(pointer.px??e.clientX),e.clientY-(pointer.py??e.clientY))/dt;pointer.target=1/(1+speed*1.6);pointer.time=now;pointer.px=e.clientX;pointer.py=e.clientY},{passive:true});document.addEventListener('pointerleave',()=>pointer.target=0);
-function bounds(e){let r=e.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top+scrollY,b:r.bottom+scrollY,w:r.width,h:r.height}}
-// Use line boxes, not the bounding box of a multiline paragraph.
-function lines(e){if(e.matches('h1,h2,p')&&!e.querySelector('button')){let walker=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),out=[];while(walker.nextNode()){let n=walker.currentNode,r=document.createRange();r.selectNodeContents(n);for(let q of r.getClientRects())if(q.width>1)out.push({l:q.left,r:q.right,t:q.top+scrollY,b:q.bottom+scrollY,w:q.width,h:q.height})}if(out.length)return out}return [bounds(e)]}
-const owners=new Map(),railStates=new Map();let dividers=[],embedded=null,railContinuous=null,railTime=0;function read(){zones=[];parts=[];owners.clear();let idx=0;for(let e of $$('[data-zone]')){let fs=parseFloat(getComputedStyle(e).fontSize)||16, pad=config.size*config.pad+Math.max(0,fs-24)*.22;let rs=lines(e);for(let r of rs){zones.push({...r,l:r.l-pad,r:r.r+pad,t:r.t-pad,b:r.b+pad,raw:r,pad});if(e.classList.contains('reveal')&&!e.classList.contains('pixel'))parts.push({e,r,idx:idx++,kind:e.matches('img')?'image':e.matches('button,a')?'button':'text'})}}accents=$$('[data-accent]').map(bounds);micro=$$('.pixel').map(e=>({e,r:bounds(e)}));dividers=$$('[data-divider]').map(e=>({...bounds(e),type:e.dataset.divider}));document.documentElement.style.setProperty('--pitch',(config.size+6)+'px');let er=bounds($('#embedded')),p=config.size+6,cols=Math.max(1,Math.min(6,Math.floor((W-2*p)/p)));embedded={x:Math.max(0,Math.min(Math.round(er.l/p)*p,(Math.floor(W/p)-2-cols)*p)),y:Math.round(er.t/p)*p,cols};assignSources();dirty=false}
-function overlap(x,y,s,r){return x+s>r.l&&x<r.r&&y+s>r.t&&y<r.b}
-function fits(x,y,s,z){return !z.some(r=>overlap(x,y,s,r))}
-function replay(){if(paused){build=-1e6;return}window.scrollTo({top:0,behavior:'instant'});build=performance.now();timerStart=letterStart=build+5400;pixelStates.clear();dirty=true;owners.clear();railStates.clear();railContinuous=null;railTime=0}
-function phase(now){return paused?1:smooth((now-build-400)/2300)}
-function drawTile(x,y,p,level,z,col,progress){let gap=6,s=p-gap,px=x+gap/2,py=y+gap/2;if(fits(px,py,s,z)){let dx=0,dy=0;if(!paused&&config.flow>0){for(let r of z){let cx=px+s/2,cy=py+s/2,ax=cx-clamp(cx,r.l,r.r),ay=cy-clamp(cy,r.t,r.b),d=Math.hypot(ax,ay);if(d>0&&d<40){let f=config.flow*2*smooth(1-d/40);dx+=ax/d*f;dy+=ay/d*f}}}if(!paused&&pointer.strength>.001){let ax=px+s/2-pointer.x,ay=py-scrollY+s/2-pointer.y,d=Math.hypot(ax,ay);if(d>1&&d<100){let f=3.2*pointer.strength*smooth(1-d/100);dx+=ax/d*f;dy+=ay/d*f}}let color=col;if(pulse&&!paused){let d=Math.hypot(px+s/2-pulse.x,py+s/2-pulse.y),age=(performance.now()-pulse.time)/1000,a=Math.exp(-Math.pow((d-age*130)/32,2))*Math.max(0,1-age/1.1)*.22;if(a>.001)color=rgb(hex(col).map((v,i)=>mix(v,hex(config.accent)[i],a)))}rect(px+dx,py-scrollY+dy,s,s,s*.22,color);return}if(level<2){let h=p/2;for(let j=0;j<2;j++)for(let i=0;i<2;i++)drawTile(x+i*h,y+j*h,h,level+1,z,col,progress)}}
-function source(r,p){return {x:Math.floor((r.l+r.r)/2/p)*p+p/2,y:Math.floor((r.t+r.b)/2/p)*p+p/2}}
-function assignSources(){let p=config.size+6,railX=positionRail();for(let q of parts){let o=source(q.r,p),travel=q.idx%3===0,angle=q.idx*2.399963;let bx=Math.floor(o.x/p),by=Math.floor(o.y/p);if(travel){bx+=Math.round(Math.cos(angle)*3);by+=Math.round(Math.sin(angle)*3)}bx=clamp(bx,0,Math.max(0,Math.floor(W/p)-1));by=Math.max(0,by);let tries=0,key;do{key=bx+','+by;if(!owners.has(key)&&bx*p!==railX)break;bx=(bx+1)%Math.max(1,Math.floor(W/p));if(++tries%Math.max(1,Math.floor(W/p))===0)by++}while(tries<100);q.origin={x:bx*p+p/2,y:by*p+p/2};q.key=key;owners.set(key,q)}}
-function drawConstruction(now,col,p){let elapsed=now-build,groups=new Map();for(let q of parts){let delay=650+(q.idx%15)*105,t=paused?1:clamp((elapsed-delay)/3300),a=smooth(t/.36),b=smooth((t-.28)/.43),c=smooth((t-.72)/.28),r=q.r,o=q.origin||source(r,p),cx=mix(o.x,(r.l+r.r)/2,a),cy=mix(o.y,(r.t+r.b)/2,a),ww=mix(config.size,r.w,b),hh=mix(config.size,q.kind==='image'?r.h:q.kind==='button'?r.h:Math.min(r.h,config.size*.72),b);ww*=1-.06*Math.sin(Math.PI*smooth((t-.65)/.35));if(t<1&&Math.max(o.y,r.b)>scrollY-150&&Math.min(o.y,r.t)<scrollY+H+150)rect(cx-ww/2,cy-scrollY-hh/2,ww,hh,Math.min(8,hh*.22),q.kind==='button'?rgb(hex(config.accent).map((v,i)=>mix(hex(col)[i],v,b*.65))):rgb(hex(col).map(v=>v+Math.round(b*12))),(1-c));groups.set(q.e,Math.min(groups.get(q.e)??1,c));if(q.kind==='image'){let n=1-Math.pow(c,.8);q.e.style.clipPath=`inset(0 ${n*100}% 0 0 round 9px)`;q.e.style.filter=c<1?`blur(${(1-c)*5}px)`:'none'}}for(let e of $$('.reveal')){if(e.matches('.pixel,[data-accent]'))continue;e.style.opacity=groups.get(e)??1}}
-function dividerAt(x,y,p){return dividers.find(r=>x+p/2>=r.l&&x+p/2<=r.r&&Math.floor((r.t+r.b)/2/p)===Math.floor(y/p))}
-function drawAccents(now,col,p){for(let r of accents){if(r.b<scrollY||r.t>scrollY+H)continue;let n=Math.max(1,Math.round(r.w/p)),t=paused?1:smooth((now-build-3400)/1500);for(let i=0;i<n;i++){let a=clamp(t*1.2-i/n*.2),x=r.l+(i+.5)*r.w/n,y=(r.t+r.b)/2,origin=source({l:x,r:x,t:y,b:y},p),w=mix(config.size,r.w/n-2,a),h=mix(config.size,3,a);rect(mix(origin.x,x,a)-w/2,mix(origin.y,y,a)-scrollY-h/2,w,h,mix(5,1.5,a),rgb(hex(col).map((v,j)=>mix(v,hex(config.accent)[j],a))),a)}}}
-function frame(now){if(dirty)read();let p=config.size+6,col=rgb([32+config.contrast,33+config.contrast,34+config.contrast]); // convert to hex for interpolation
-col='#'+[32+config.contrast,33+config.contrast,34+config.contrast].map(v=>v.toString(16).padStart(2,'0')).join('');ctx.clearRect(0,0,W,H);pointer.x=mix(pointer.x,pointer.tx,.16);pointer.y=mix(pointer.y,pointer.ty,.16);pointer.strength=mix(pointer.strength,paused?0:pointer.target,.10);let railX=positionRail(),footerTop=$('#footer').getBoundingClientRect().top+scrollY;let progress=phase(now),z=zones.filter(r=>r.b>scrollY-p&&r.t<scrollY+H+p).map(r=>({...r,l:mix((r.l+r.r)/2,r.l,progress),r:mix((r.l+r.r)/2,r.r,progress),t:mix((r.t+r.b)/2,r.t,progress),b:mix((r.t+r.b)/2,r.b,progress)}));if(progress<.01)z=[]; // reserve the exact accent destination and avoid duplicate source tiles
-if(progress>.6)for(let r of accents)z.push({...r,l:r.l-2,r:r.r+2,t:r.t-config.size*.5,b:r.b+config.size*.5});let railMax=Math.max(1,document.documentElement.scrollHeight-H),railPct=clamp(scrollY/railMax),first=scrollY/p,lastRow=Math.max(first,(scrollY+H-p)/p),desired=mix(first,lastRow,railPct),dt=Math.min(80,Math.max(1,now-(railTime||now-16)));railTime=now;if(railContinuous===null||paused||Math.abs(desired-railContinuous)>3)railContinuous=desired;else railContinuous=mix(railContinuous,desired,1-Math.exp(-dt/85));let activeRow=railContinuous;for(let y=Math.floor(scrollY/p)*p-p;y<scrollY+H+p;y+=p)for(let x=0;x+p<=W+.01;x+=p){let key=Math.round(x/p)+','+Math.round(y/p),owned=owners.get(key),rail=x===railX;if(rail){let row=Math.round(y/p),distance=Math.abs(row-activeRow),a=1-smooth(clamp((distance-.22)/.78));let base=hex(col).map(v=>v+4);rect(x+3,y-scrollY+3,config.size,config.size,config.size*.22,rgb(base.map((v,i)=>mix(v,hex(config.accent)[i],a))));continue}if(embedded&&progress>.7&&x>=embedded.x&&x<embedded.x+embedded.cols*p&&y>=embedded.y&&y<embedded.y+2*p)continue;if(owned&&now-build<5400&&!paused)continue;let d=dividerAt(x,y,p);if(d&&progress>.7){let height=d.type==='elevated'?config.size:4,color=d.type==='active'&&x<d.l+d.w*.24?config.accent:d.type==='elevated'?'#303132':'#343536';rect(x+3,y-scrollY+p/2-height/2,config.size,height,Math.min(height/2,6),color);continue}drawTile(x,y,p,0,z,y+p/2>=footerTop?'#303132':col,progress)}drawConstruction(now,col,p);drawAccents(now,col,p);drawPixels(now,col);drawEmbedded(now,col,p);let max=Math.max(1,document.documentElement.scrollHeight-H),pct=clamp(scrollY/max);$('#rail b').style.top=(pct*100)+'%';$('#rail').setAttribute('aria-valuenow',Math.round(pct*100));requestAnimationFrame(frame)}
-const glyphs={A:['01110','10001','10001','11111','10001','10001','10001'],B:['11110','10001','10001','11110','10001','10001','11110'],C:['01111','10000','10000','10000','10000','10000','01111'],E:['11111','10000','10000','11110','10000','10000','11111'],F:['11111','10000','10000','11110','10000','10000','10000'],M:['10001','11011','10101','10101','10001','10001','10001'],O:['01110','10001','10001','10001','10001','10001','01110'],P:['11110','10001','10001','11110','10000','10000','10000'],R:['11110','10001','10001','11110','10100','10010','10001'],S:['01111','10000','10000','01110','00001','00001','11110'],'0':['01110','10001','10011','10101','11001','10001','01110'],'1':['00100','01100','00100','00100','00100','00100','01110'],'2':['01110','10001','00001','00010','00100','01000','11111'],'3':['11110','00001','00001','01110','00001','00001','11110'],'4':['00010','00110','01010','10010','11111','00010','00010'],'5':['11111','10000','10000','11110','00001','00001','11110'],'6':['01110','10000','10000','11110','10001','10001','01110'],'7':['11111','00001','00010','00100','01000','01000','01000'],'8':['01110','10001','10001','01110','10001','10001','01110'],'9':['01110','10001','10001','01111','00001','00001','01110'],':':['00000','00100','00100','00000','00100','00100','00000'],' ':Array(7).fill('00000')};
-function drawPixels(now,col){let n=Math.max(0,60-Math.floor(Math.max(0,now-timerStart)/1000)),phrase='SPACE BECOMES FORM';for(let {e,r} of micro){if(r.b<scrollY||r.t>scrollY+H)continue;let txt=e.id==='clock'?(n===60?'01:00':'00:'+String(n).padStart(2,'0')):phrase.slice(0,paused?phrase.length:Math.floor(Math.max(0,now-letterStart)/180)),cols=e.id==='clock'?5:phrase.length;let p=config.size+6,unit=p/4;while(cols*6*unit>r.w||7*unit>r.h)unit/=2;let ox=Math.ceil(r.l/unit)*unit,oy=Math.ceil(r.t/unit)*unit;let reveal=paused?1:smooth((now-build-3000)/2100);for(let i=0;i<cols;i++){let glyph=glyphs[txt[i]||' ']||glyphs[' '];for(let y=0;y<7;y++)for(let x=0;x<5;x++){let key=e.id+':'+i+':'+y+':'+x,on=glyph[y][x]==='1'?1:0,a=paused?on:mix(pixelStates.get(key)||0,on,.09);pixelStates.set(key,a);let xx=ox+(i*6+x)*unit,yy=oy+y*unit,sz=unit*.78,origin=source({l:xx,r:xx,t:yy,b:yy},p),cx=mix(origin.x,xx+unit/2,reveal),cy=mix(origin.y,yy+unit/2,reveal);rect(cx-sz/2,cy-scrollY-sz/2,sz,sz,sz*.22,rgb(hex(col).map((v,j)=>mix(v,hex(config.accent)[j],a))),reveal)}}}}
-function drawEmbedded(now,col,p){if(!embedded||phase(now)<=.7)return;let {x,y,cols}=embedded;if(y+2*p<scrollY||y>scrollY+H)return;let unit=p/8,sz=unit*.72,reveal=paused?1:smooth((now-build-3000)/2100),n=Math.max(0,60-Math.floor(Math.max(0,now-timerStart)/1000)),texts=[n===60?'01:00':'00:'+String(n).padStart(2,'0'),'FORM'.slice(0,paused?4:Math.floor(Math.max(0,now-letterStart)/420))];for(let j=0;j<16;j++)for(let i=0;i<cols*8;i++){let line=j>=8?1:0,gy=j%8,txt=texts[line],offset=Math.floor((cols*8-(line?24:30))/2),gx=i-offset,k=Math.floor(gx/6),bit=gx%6,on=gy<7&&gx>=0&&bit<5&&glyphs[txt[k]]?.[gy]?.[bit]==='1'?1:0,key='embedded:'+i+':'+j,a=paused?on:mix(pixelStates.get(key)||0,on,.10);pixelStates.set(key,a);let xx=x+(i+.5)*unit,yy=y+(j+.5)*unit,origin=source({l:xx,r:xx,t:yy,b:yy},p);rect(mix(origin.x,xx,reveal)-sz/2,mix(origin.y,yy,reveal)-scrollY-sz/2,sz,sz,sz*.22,rgb(hex(col).map((v,k)=>mix(v,hex(config.accent)[k],a))),reveal)}}
-addEventListener('resize',rebuild);addEventListener('scroll',()=>{let secs=$$('main section'),current=secs.reduce((a,b)=>Math.abs(b.getBoundingClientRect().top-100)<Math.abs(a.getBoundingClientRect().top-100)?b:a);if(current.id!==activeSection){activeSection=current.id;$$('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+activeSection))}},{passive:true});new ResizeObserver(()=>dirty=true).observe(document.body);document.fonts.ready.then(()=>dirty=true);$('#replay').onclick=replay;$('#restart').onclick=()=>{timerStart=letterStart=performance.now();pixelStates.clear()};$('#pause').onclick=()=>{paused=!paused;$('#pause').textContent=paused?'Resume motion':'Pause motion';$('#pause').setAttribute('aria-pressed',paused);if(paused)build=-1e6};function update(){config.size=+$('#size').value;config.pad=+$('#pad').value/10;config.flow=+$('#flow').value/100;config.contrast=+$('#contrast').value;config.accent=$('#accent').value;document.documentElement.style.setProperty('--accent',config.accent);document.documentElement.style.setProperty('--tile',rgb([32+config.contrast,33+config.contrast,34+config.contrast]));$('#sizeOut').textContent=config.size+' px';$('#padOut').textContent=config.pad.toFixed(1)+' ×';$('#flowOut').textContent=Math.round(config.flow*100)+'%';$('#contrastOut').textContent=config.contrast;dirty=true}$$('input').forEach(e=>e.oninput=update);$('#reset').onclick=()=>{for(let [id,v] of Object.entries({size:30,pad:10,flow:8,contrast:4,accent:'#efb58c'}))$('#'+id).value=v;update()};document.addEventListener('click',e=>{let b=e.target.closest('.material-button');if(!b)return;let r=b.getBoundingClientRect(),x=e.detail?e.clientX:r.left+r.width/2,y=e.detail?e.clientY:r.top+r.height/2;if(!paused){let a=document.createElement('span');a.className='pulse';a.style.left=x-r.left+'px';a.style.top=y-r.top+'px';b.append(a);setTimeout(()=>a.remove(),700);pulse={x,y:y+scrollY,time:performance.now()}}b.classList.remove('pulsing');void b.offsetWidth;b.classList.add('pulsing');if(b.dataset.demo){if(b.dataset.demo==='Solid'){b.classList.add('confirmed');b.textContent='Sent ✓';$('#feedback').textContent='Solid / sent (demo only)'}else if(b.dataset.demo==='Outline'){let on=b.classList.toggle('confirmed');b.textContent=on?'Selected ✓':'Outline ↗';b.setAttribute('aria-pressed',on);$('#feedback').textContent=on?'Outline / selected':'Outline / cleared'}else{b.textContent='Acknowledged ✓';$('#feedback').textContent='Hollow / acknowledged';clearTimeout(b._restore);b._restore=setTimeout(()=>b.textContent='Hollow ↗',1500)}dirty=true;}});let rail=$('#rail');function scrollRail(e){let r=rail.getBoundingClientRect();window.scrollTo({top:clamp((e.clientY-r.top)/r.height)*(document.documentElement.scrollHeight-H),behavior:'instant'})}rail.addEventListener('pointerdown',e=>{rail.setPointerCapture(e.pointerId);scrollRail(e)});rail.addEventListener('pointermove',e=>{if(rail.hasPointerCapture(e.pointerId))scrollRail(e)});rail.addEventListener('keydown',e=>{let d={ArrowDown:100,ArrowUp:-100,PageDown:H,PageUp:-H,Home:-1e8,End:1e8}[e.key];if(d!==undefined){e.preventDefault();window.scrollBy({top:d,behavior:'instant'})}});if(paused){$('#pause').textContent='Resume motion';$('#pause').setAttribute('aria-pressed','true')}rebuild();replay();requestAnimationFrame(frame);
+import { bindStudioInput } from './input.js';
+import { BOUNDARY_GAP, railColumn } from './lattice.js';
+import { measureFrame, measureLayout } from './layout.js';
+import { createMaterialRenderer } from './material.js';
+import { clamp } from './math.js';
+import {
+  assignSources, constructionExclusions, constructionPose, constructionProgress, createMotion,
+  isBuilding, restartBuild, restartGlyphs, setPaused, updatePointer, updateRailRow,
+} from './motion.js';
+
+const material = createMaterialRenderer(document.querySelector('#field'));
+const motion = createMotion(matchMedia('(prefers-reduced-motion: reduce)').matches, performance.now());
+let width;
+let height;
+let showRail;
+let dirty = true;
+let layout;
+let owners;
+
+function invalidate() {
+  dirty = true;
+}
+
+function replay() {
+  if (motion.paused) return;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  restartBuild(motion, performance.now());
+  invalidate();
+}
+
+const input = bindStudioInput({
+  invalidate,
+  replay,
+  restart: () => restartGlyphs(motion, performance.now()),
+  togglePause: () => setPaused(motion, !motion.paused),
+  isPaused: () => motion.paused,
+});
+const { config } = input;
+
+function resize() {
+  width = innerWidth;
+  height = innerHeight;
+  showRail = input.railVisible();
+  material.resize(width, height, Math.min(devicePixelRatio || 1, 2));
+  invalidate();
+  if (showRail) input.positionRail(railColumn(width, config.size + BOUNDARY_GAP));
+}
+
+function revealContent(construction) {
+  const groups = new Map();
+  for (const { part, pose } of construction) {
+    const { element, kind } = part;
+    const { reveal } = pose;
+    groups.set(element, Math.min(groups.get(element) ?? 1, reveal));
+    if (kind === 'image') {
+      const inset = 1 - Math.pow(reveal, .8);
+      element.style.clipPath = `inset(0 ${inset * 100}% 0 0 round 9px)`;
+      element.style.filter = reveal < 1 ? `blur(${(1 - reveal) * 5}px)` : 'none';
+    }
+  }
+
+  for (const element of document.querySelectorAll('.reveal')) {
+    if (!element.matches('.pixel,[data-accent]')) element.style.opacity = groups.get(element) ?? 1;
+  }
+}
+
+function frame(now) {
+  const pitch = config.size + BOUNDARY_GAP;
+  const railX = railColumn(width, pitch);
+  if (dirty) {
+    layout = measureLayout({ scroll: scrollY, pitch, size: config.size, clearance: config.pad });
+    owners = assignSources(layout.parts, pitch, width, railX);
+    dirty = false;
+  }
+
+  if (showRail) input.positionRail(railX);
+  const scroll = scrollY;
+  const { scrollHeight, footerTop } = measureFrame(scroll);
+  const progress = constructionProgress(motion, now);
+  const scrollProgress = clamp(scroll / Math.max(1, scrollHeight - height));
+  const railRow = updateRailRow(motion, now, scroll, height, pitch, scrollProgress);
+  updatePointer(motion, input.pointer);
+  const construction = layout.parts.map(part => ({ part, pose: constructionPose(part, motion, now, config.size) }));
+
+  material.draw({
+    now, width, height, scroll, pitch, railX: showRail ? railX : null, railRow, footerTop, layout, owners, construction,
+    progress, config, motion, pulse: input.pulse, building: isBuilding(motion, now),
+    exclusions: constructionExclusions(layout, progress, scroll, height, pitch, config.size),
+  });
+  revealContent(construction);
+  if (showRail) input.syncRail(scrollProgress);
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener('resize', resize);
+matchMedia('(hover: none) and (pointer: coarse)').addEventListener('change', () => {
+  showRail = input.railVisible();
+});
+new ResizeObserver(invalidate).observe(document.body);
+document.fonts.ready.then(invalidate);
+resize();
+replay();
+requestAnimationFrame(frame);

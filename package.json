@@ -7,7 +7,8 @@
     "preview": "python3 -m http.server 8000 --bind 127.0.0.1",
     "test": "node --test tests/v7.test.mjs",
     "test:capture": "node tests/capture.mjs",
-    "test:audit": "node tests/audit.mjs"
+    "test:audit": "node tests/audit.mjs",
+    "test:geometry": "node --test tests/lattice.test.mjs"
   },
   "devDependencies": {
     "axe-core": "4.11.4",

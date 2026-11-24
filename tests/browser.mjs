@@ -12,6 +12,11 @@ export const mobile = {
 };
 export const profiles = { desktop, mobile };
 export const snapshots = new URL('./snapshots/', import.meta.url);
+export const studioSnapshots = new URL('./studio-snapshots/', import.meta.url);
+
+export function usesStudioSnapshot(path, profile, name) {
+  return path === studio && (profile === 'mobile' || name === 'material');
+}
 
 export async function withPage(browser, settings, run) {
   const context = await browser.newContext({ locale: 'en-US', timezoneId: 'UTC', ...settings });

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — grid click pulse
+Added a short apricot ripple on primary mouse clicks on the exposed Studio grid. It travels at twice the button ripple speed, fades out in 350 ms and respects reduced motion.
+
+## Unreleased — milestone 03
+Separated DOM measurement, background fitting, Canvas 2D painting, motion and input. Added geometry tests for largest-first fitting, exclusion clearance, non-overlap and the fixed 6 px gap. Measured the apparent 1:8 background cells in Studio and frozen V7 and recorded the findings in [TESTING.md](TESTING.md#apparent-18-background-cells-5). The extraction matched all 16 V7 comparison frames pixel for pixel before the visual fixes. Studio now keeps glyph cells within their displays and hides the custom mobile rail while retaining native scrolling.
+
 ## Unreleased — milestone 02
 Moved Studio’s V7 stylesheet, Canvas 2D runtime and JPEG artwork into native files. Studio uses the local static HTTP preview. The standalone V7 reference and its screenshot fixtures remain the regression baseline.
 
