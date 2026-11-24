@@ -1,6 +1,6 @@
 # QBF Core — development roadmap
 
-Status: planning only. V7 / 0.7.0 remains the approved visual reference; the current root index.html is unchanged. The goal is a production-ready, framework-independent, configurable material design system, usable from ordinary HTML and by coding agents. Astro and other framework adapters are explicitly out of scope until the core is proven.
+Status: milestone 01 is complete. V7 / 0.7.0 remains the approved visual reference; the current root index.html is unchanged. The goal is a production-ready, framework-independent, configurable material design system, usable from ordinary HTML and by coding agents. Astro and other framework adapters are explicitly out of scope until the core is proven.
 
 ## Working method
 
@@ -20,7 +20,7 @@ Status: planning only. V7 / 0.7.0 remains the approved visual reference; the cur
 
 ## Commit sequence
 
-All milestones below are pending. The planning commit does not implement them.
+The owner accepted the milestone 01 baseline with the V7 findings documented in [TESTING.md](TESTING.md). Milestones 02–10 are pending.
 
 | ID | Proposed commit message | Scope and completion gate |
 |---|---|---|

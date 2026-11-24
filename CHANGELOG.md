@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased — milestone 01
+Preserved the approved V7 source in `reference/v7.html` and added local preview, fixed-time desktop and mobile screenshots, browser interactions, and performance and accessibility audit tooling. The living demo still matches the approved HTML byte-for-byte.
+
 ## 0.7.0 — V7 (approved 2026-11-24)
 Renamed to Quiet Block Futurism. Added embedded 1:8 microcell typography without external clearance, and time-based scroll color interpolation. Preserves V6. Documentation package adds design tokens, AI map and acceptance criteria without changing approved HTML.
 

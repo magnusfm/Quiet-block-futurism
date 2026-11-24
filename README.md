@@ -5,7 +5,7 @@
 QBF is a quiet, adaptive material-based design system: rounded charcoal blocks make space for information, subdivide near boundaries, transform into accents, and become microcell typography. Pale apricot highlights meaningful interaction.
 
 ## Run
-Open `index.html` in a modern browser. No installation, server, account, or external asset download is required. Alternatively run `python -m http.server 8000` in this directory and open http://localhost:8000. The prototype uses HTML, CSS, Canvas 2D and vanilla JavaScript. Geist is a preferred local font, not a bundled dependency.
+Open `index.html` in a modern browser, or run `npm run preview` (requires Python 3) and open [the local preview](http://127.0.0.1:8000/). The preview uses HTML, CSS, Canvas 2D and vanilla JavaScript, with no install or external asset download. Geist is a preferred local font, with system fallbacks.
 
 Use Replay build to inspect assembly, Material to inspect typography, Lab to customize the material, and Actions to test buttons. The send button is a simulation, not a network request.
 
@@ -17,6 +17,6 @@ Use Replay build to inspect assembly, Material to inspect typography, Lab to cus
 - [TESTING.md](TESTING.md): acceptance and regression checks.
 - [ROADMAP.md](ROADMAP.md): next engineering work.
 
-The exact approved HTML is preserved unchanged. Historical versions available from this session are in `archive/`; images in `assets/` are historical previews, not V7 screenshots. No license has been selected; do not assume open-source redistribution permission. Repository visibility is recommended to be private until the owner chooses otherwise.
+The exact approved HTML is frozen at [reference/v7.html](reference/v7.html). [TESTING.md](TESTING.md) documents the browser baseline and how to rerun it. Historical prototype versions are in `archive/`. No license has been selected; do not assume open-source redistribution permission. Repository visibility is recommended to be private until the owner chooses otherwise.
 
 Format references: https://designmd.ai/what-is-design-md and https://github.com/google-labs-code/design.md/blob/main/docs/spec.md.

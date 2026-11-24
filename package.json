@@ -1,0 +1,17 @@
+{
+  "name": "quiet-block-futurism",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "preview": "python3 -m http.server 8000 --bind 127.0.0.1",
+    "test": "node --test tests/v7.test.mjs",
+    "test:capture": "node tests/capture.mjs",
+    "test:audit": "node tests/audit.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.11.4",
+    "playwright": "1.61.0",
+    "pngjs": "7.0.0"
+  }
+}
